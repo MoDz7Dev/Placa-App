@@ -1,0 +1,104 @@
+{
+  "vehiculos": [
+    {
+      "vehiculo": {
+        "placa": "ABC123",
+        "marca": "Suzuki",
+        "modelo": "Jimny 4x4",
+        "anio": 2019,
+        "color": "Azul",
+        "tipo": "Camioneta",
+        "poliza": "POL-123456",
+        "placaAnterior": "XTR789",
+        "copo": "12345678",
+        "imagen": "assets/images/auto_suzuki.png"
+      },
+      "conductor": {
+        "nombreCompleto": "Juan Pérez Mamani",
+        "ci": "8845123 SC",
+        "telefono": "+591 700-12345",
+        "brevete": {
+          "numero": "SC-445566",
+          "categoria": "Particular",
+          "vencimientoDias": -210
+        }
+      },
+      "deudas": [
+        {
+          "concepto": "Impuesto vehicular (RUAT) 2025",
+          "monto": 350,
+          "tipo": "impuesto",
+          "fecha": "2025-12-20"
+        },
+        {
+          "concepto": "Multa de tránsito por exceso de velocidad",
+          "monto": 200,
+          "tipo": "multa",
+          "fecha": "2026-03-14"
+        },
+        {
+          "concepto": "Recargo por pago fuera de plazo",
+          "monto": 45.5,
+          "tipo": "otro",
+          "fecha": "2026-06-01"
+        }
+      ]
+    },
+    {
+      "vehiculo": {
+        "placa": "XYZ456",
+        "marca": "Nissan",
+        "modelo": "Rogue",
+        "anio": 2022,
+        "color": "Verde",
+        "tipo": "Camioneta",
+        "poliza": "POL-654321",
+        "copo": "87654321",
+        "imagen": "assets/images/auto_verde.png"
+      },
+      "conductor": {
+        "nombreCompleto": "María Gómez Rojas",
+        "ci": "7654321 SC",
+        "telefono": "+591 711-98765",
+        "brevete": {
+          "numero": "SC-778899",
+          "categoria": "Profesional",
+          "vencimientoDias": 420
+        }
+      },
+      "deudas": []
+    },
+    {
+      "vehiculo": {
+        "placa": "JKL789",
+        "marca": "Toyota",
+        "modelo": "Corolla",
+        "anio": 2020,
+        "color": "Blanco",
+        "tipo": "Automóvil",
+        "poliza": "POL-111222",
+        "copo": "11223344",
+        "imagen": "assets/images/auto_blanco.png"
+      },
+      "conductor": {
+        "nombreCompleto": "Carlos Quispe Flores",
+        "ci": "6543210 SC",
+        "telefono": "+591 722-33445",
+        "brevete": {
+          "numero": "SC-332211",
+          "categoria": "Particular",
+          "vencimientoDias": 15
+        }
+      },
+      "deudas": [
+        {
+          "concepto": "Peaje autopista (pagado)",
+          "monto": 30,
+          "tipo": "peaje",
+          "fecha": "2026-05-02",
+          "pagada": true
+        }
+      ]
+    }
+  ]
+}

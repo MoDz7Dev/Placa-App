@@ -3,7 +3,6 @@ import 'package:placa_app/config/theme/app_theme.dart';
 import 'package:placa_app/presentation/screens/botones_screen.dart';
 import '../widgets/carousel_slider.dart';
 import '../widgets/custom_action_button.dart';
-import '../widgets/vehicle_cards.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -13,48 +12,33 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  // Onboarding centrado en lo que hace la app: consultar un vehículo por placa.
   final List<SlideData> _slides = [
     SlideData(
       image: 'assets/images/auto_suzuki.png',
-      title: 'Información rápida cuando más la necesitas',
-      subtitle: 'Verifica antecedentes antes de comprar y obtén asistencia inmediata en caso de choque.',
-      scale: 1.4,
-      color: const Color(0xFF2C5282), // Azul oscuro
-      xOffset: 20.0, // <--- Ajustado: Un poquito a la derecha
-      yOffset: 0.0,
+      title: 'Consulta cualquier vehículo por su placa',
+      subtitle:
+          'Escanea la matrícula con la cámara o escríbela y obtén la ficha del auto al instante.',
+      scale: 1.2,
+      color: const Color(0xFF2C5282),
+      xOffset: 10.0,
     ),
     SlideData(
       image: 'assets/images/auto_verde.png',
-      title: 'Localiza tu vehículo al instante',
-      subtitle: 'Sigue la ubicación de tu auto en tiempo real y mantén el control desde cualquier lugar.',
-      scale: 0.5,
-      color: kPrimaryBlue, 
-      xOffset: -10.0, // <--- Ajustado: Un poquito a la izquierda
-      yOffset: 0.0,
-      type: SlideContentType.mapRoute, // <--- Slide con cards + mapa animado
-      vehicles: const [
-        VehicleData(
-          image: 'assets/images/auto_suzuki.png',
-          price: 'JIMMY 4X4',
-          period: 'Susuki',
-          address: 'Calle #23',
-        ),
-        VehicleData(
-          image: 'assets/images/auto_verde.png',
-          price: 'Rogue',
-          period: 'Nissan',
-          address: 'Calle #10',
-        ),
-      ],
+      title: 'Escanea con la cámara',
+      subtitle:
+          'El OCR lee la placa automáticamente. También puedes elegir una foto desde tu galería.',
+      scale: 1.1,
+      color: kPrimaryBlue,
+      xOffset: -10.0,
     ),
     SlideData(
       image: 'assets/images/auto_blanco.png',
-      title: 'Conoce el estado de tu auto',
-      subtitle: 'Revisa el historial de mantenimiento y el estado actual de tu vehículo con un solo toque.',
-      scale: 1.0, // <--- CAMBIO: Bajado de 0.8 a 0.6 para que se vea más pequeño
-      color: const Color(0xFFE0E0E0), 
-      xOffset: 0.0, // <--- CAMBIO: Movido a la DERECHA (positivo) para centrarlo
-      yOffset: 0.0,
+      title: 'Conductor, brevete y deudas',
+      subtitle:
+          'Revisa el estado del brevete y si el vehículo tiene deudas pendientes, todo en una sola pantalla.',
+      scale: 1.0,
+      color: const Color(0xFF32598A),
     ),
   ];
 
@@ -71,8 +55,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Color azulado único de toda la app (tono de fondo del primer slide).
-    // Ya no cambia al deslizar: sin "cambio entre tonos de colores".
+    // Color azulado unico de toda la app.
     const Color appBlue = kPrimaryBlue;
 
     return Scaffold(
@@ -81,7 +64,6 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Stack(
           children: [
             // El carrusel ocupa todo el espacio disponible.
-            // Ocultamos sus puntitos internos porque los dibujamos abajo.
             Positioned.fill(
               child: CarouselSlider(
                 slides: _slides,
@@ -89,7 +71,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 showIndicators: false,
               ),
             ),
-            // Puntitos indicadores anclados ABAJO de la pantalla.
+            // Puntitos indicadores anclados abajo.
             Positioned(
               left: 0,
               right: 0,
@@ -104,17 +86,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     height: 8,
                     width: _currentIndex == index ? 24 : 8,
                     decoration: BoxDecoration(
-                      color: _currentIndex == index
-                          ? appBlue
-                          : Colors.white38,
+                      color: _currentIndex == index ? appBlue : Colors.white38,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
                 ),
               ),
             ),
-            // El botón aparece SOLO en el último deslizable y se sube
-            // encima de los puntitos cuando aparece.
+            // Boton "Comenzar": aparece solo en el ultimo slide.
             Positioned(
               left: 20,
               right: 20,

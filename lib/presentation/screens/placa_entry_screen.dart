@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:placa_app/config/theme/app_theme.dart';
+import 'package:placa_app/data/repositories/vehiculo_repository.dart';
+import 'package:placa_app/data/repositories/vehiculo_repository_mock.dart';
+import 'package:placa_app/presentation/screens/car_info_screen.dart';
+import 'package:placa_app/presentation/screens/sin_resultado_screen.dart';
 import '../widgets/custom_action_button.dart';
 
 class PlateEntryScreen extends StatefulWidget {
@@ -14,6 +19,15 @@ class PlateEntryScreen extends StatefulWidget {
 class _PlateEntryScreenState extends State<PlateEntryScreen> {
   final TextEditingController _plateController = TextEditingController();
   
+  /// Fuente de datos (por ahora un mock local).
+  final VehiculoRepository _repository = VehiculoRepositoryMock();
+
+  /// `true` mientras se ejecuta la consulta.
+  bool _buscando = false;
+
+  /// Mensaje de error de validación del campo (o null).
+  String? _errorTexto;
+
   String _selectedCriterio = 'PLACA PTA';
 
   final List<String> _criterios = [
@@ -37,6 +51,73 @@ class _PlateEntryScreenState extends State<PlateEntryScreen> {
       default:
         return 'Ingresa el valor';
     }
+  }
+
+  /// Valida el valor según el criterio. Devuelve el mensaje de error o null.
+  String? _validar(String texto) {
+    final t = texto.trim().toUpperCase();
+    if (t.isEmpty) return 'Ingresa un valor para buscar';
+    final compacto = t.replaceAll(RegExp(r'[\s-]'), '');
+    switch (_selectedCriterio) {
+      case 'PLACA PTA':
+      case 'PLACA ANTERIOR':
+        final ok = RegExp(
+          r'^([A-Z]{3}[0-9]{3}|[0-9]{3}[A-Z]{3}|[0-9]{4}[A-Z]{3}|[A-Z]{3}[0-9]{4})$',
+        ).hasMatch(compacto);
+        return ok ? null : 'Formato de placa inválido (ej. ABC123)';
+      case 'POLIZA':
+        final ok = RegExp(r'^[A-Z]{2,4}[\s-]?[0-9]{3,10}$').hasMatch(t);
+        return ok ? null : 'Formato de póliza inválido (ej. POL-123456)';
+      case 'COPO':
+        final ok = RegExp(r'^[0-9]{4,12}$').hasMatch(compacto);
+        return ok ? null : 'El copo debe ser numérico';
+      default:
+        return null;
+    }
+  }
+
+  /// Ejecuta la consulta y navega a la pantalla de resultados.
+  Future<void> _buscar() async {
+    if (_buscando) return;
+
+    final texto = _plateController.text.trim();
+    final error = _validar(texto);
+    if (error != null) {
+      setState(() => _errorTexto = error);
+      return;
+    }
+    setState(() => _errorTexto = null);
+
+    FocusScope.of(context).unfocus();
+    setState(() => _buscando = true);
+
+    final consulta = await _repository.consultarPorPlaca(texto);
+
+    if (!mounted) return;
+    setState(() => _buscando = false);
+
+    if (consulta == null) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => SinResultadoScreen(
+            placa: texto.toUpperCase(),
+            baseColor: widget.baseColor,
+          ),
+        ),
+      );
+      return;
+    }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CarInfoScreen(
+          consulta: consulta,
+          baseColor: widget.baseColor,
+        ),
+      ),
+    );
   }
 
   @override
@@ -150,21 +231,37 @@ class _PlateEntryScreenState extends State<PlateEntryScreen> {
                       const SizedBox(height: 8),
                       TextFormField(
                         controller: _plateController,
-                        textCapitalization: TextCapitalization.characters, 
-                        style: const TextStyle(color: Colors.white, fontSize: 18, letterSpacing: 2),
+                        textCapitalization: TextCapitalization.characters,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.allow(
+                              RegExp(r'[A-Za-z0-9\s-]')),
+                          LengthLimitingTextInputFormatter(12),
+                        ],
+                        onChanged: (_) {
+                          if (_errorTexto != null) {
+                            setState(() => _errorTexto = null);
+                          }
+                        },
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            letterSpacing: 2),
                         decoration: InputDecoration(
-                          hintText: _hintText, // <--- CAMBIA DINÁMICAMENTE
+                          hintText: _hintText,
                           hintStyle: const TextStyle(color: Colors.white30),
+                          errorText: _errorTexto,
                           filled: true,
                           fillColor: const Color(0xFF2A2D33),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 18),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(15),
                             borderSide: BorderSide.none,
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(15),
-                            borderSide: BorderSide(color: widget.baseColor, width: 2),
+                            borderSide:
+                                BorderSide(color: widget.baseColor, width: 2),
                           ),
                         ),
                       ),
@@ -174,14 +271,20 @@ class _PlateEntryScreenState extends State<PlateEntryScreen> {
               ),
 
               // --- Botón de Buscar ---
-              CustomActionButton(
-                color: widget.baseColor,
-                text: 'Buscar',
-                icon: Icons.search,
-                onPressed: () {
-                  //print('Buscando: ${_plateController.text} con criterio: $_selectedCriterio');
-                },
-              ),
+              if (_buscando)
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 45),
+                  child: Center(
+                    child: CircularProgressIndicator(color: Colors.white),
+                  ),
+                )
+              else
+                CustomActionButton(
+                  color: widget.baseColor,
+                  text: 'Buscar',
+                  icon: Icons.search,
+                  onPressed: _buscar,
+                ),
             ],
           ),
         ),

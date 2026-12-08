@@ -1,10 +1,16 @@
 import 'package:camera/camera.dart';
-//import 'package:cultiva_plus/presentation/screens/info_plant.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
 import 'dart:io';
 
+import 'package:placa_app/config/theme/app_theme.dart';
+import 'package:placa_app/data/models/consulta_vehiculo.dart';
+import 'package:placa_app/data/repositories/vehiculo_repository.dart';
+import 'package:placa_app/data/repositories/vehiculo_repository_mock.dart';
+import 'package:placa_app/data/services/plate_ocr_service.dart';
+import 'package:placa_app/presentation/screens/car_info_screen.dart';
+import 'package:placa_app/presentation/screens/sin_resultado_screen.dart';
 import 'package:placa_app/presentation/widgets/button_comon.dart';
-import 'package:placa_app/presentation/widgets/button_selected.dart';
 import 'package:placa_app/presentation/widgets/cristal_card.dart';
 import 'package:placa_app/presentation/widgets/dialog_emergent.dart';   // necesario para File(...)
 
@@ -29,7 +35,11 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver, Ti
   bool _pausado = false;
   bool _inicializando = false;   // evita abrir/cerrar la camara en paralelo
   bool _desmontado = false;      // bloquea reinit si ya salimos de la pantalla
-  int _opcionSeleccionada = 0;   // 0 = "Identificar Planta" por defecto
+  // ─── OCR + datos (mock) ───
+  final PlateOcrService _ocr = PlateOcrService();
+  final VehiculoRepository _repository = VehiculoRepositoryMock();
+  final ImagePicker _picker = ImagePicker();
+  bool _flashEncendido = false;
   String? _rutaFoto;      // ruta de la foto capturada (freeze frame)
   bool _analizando = false;   // hay un analisis en curso
   PasoAnalisis _paso = PasoAnalisis.buscando;
@@ -223,6 +233,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver, Ti
         _camaraActual = descripcion;
         _cargando = false;
         _error = null;
+        _flashEncendido = false; // el flash arranca apagado al abrir
       });
     } on CameraException catch (error) {
       nuevoController.dispose();
@@ -330,8 +341,8 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver, Ti
       _cambiarHud(false);       // oculta el HUD con animacion
       _lineaCtrl.repeat(reverse: true);
 
-      // Simulacion provisional. Aqui ira la llamada real a la IA.
-      _simularAnalisis(idActual);
+      // Procesa la foto con OCR real (ML Kit) y consulta el resultado.
+      _procesarFoto(idActual, foto.path);
 
     } on CameraException catch (error) {
       if (!mounted) return;
@@ -342,23 +353,141 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver, Ti
     }
   }
 
-  /// Simula el analisis con la IA mientras no hay backend.
+  /// Enciende / apaga el flash (torch) si el dispositivo lo soporta.
+  Future<void> _alternarFlash() async {
+    final controller = _controller;
+    if (controller == null || !controller.value.isInitialized) return;
+    final nuevo = !_flashEncendido;
+    try {
+      await controller.setFlashMode(nuevo ? FlashMode.torch : FlashMode.off);
+      if (mounted) setState(() => _flashEncendido = nuevo);
+    } catch (_) {
+      // Algunos emuladores/dispositivos no soportan torch: lo ignoramos.
+    }
+  }
+
+  /// Elige una imagen de la galería y la procesa con el mismo pipeline de OCR.
+  Future<void> _elegirDeGaleria() async {
+    if (_capturando) return;
+    final XFile? imagen = await _picker.pickImage(source: ImageSource.gallery);
+    if (imagen == null || !mounted) return;
+
+    final idActual = ++_analisisId;
+    setState(() {
+      _rutaFoto = imagen.path;
+      _analizando = true;
+      _paso = PasoAnalisis.buscando;
+    });
+    _cambiarHud(false);
+    _lineaCtrl.repeat(reverse: true);
+
+    await _procesarFoto(idActual, imagen.path);
+  }
+
+  /// Procesa la foto: lee la placa con OCR (ML Kit) y consulta el resultado.
   /// El id sirve para descartar respuestas de capturas antiguas.
-  Future<void> _simularAnalisis(int id) async {
-    await Future.delayed(const Duration(milliseconds: 1500));
-    if (!mounted || id != _analisisId) return;   // respuesta vieja, se ignora
-
-    setState(() => _paso = PasoAnalisis.analizando);
-
-    await Future.delayed(const Duration(milliseconds: 2200));
+  Future<void> _procesarFoto(int id, String imagePath) async {
+    // 1) "Analizando imagen"
+    await Future.delayed(const Duration(milliseconds: 500));
     if (!mounted || id != _analisisId) return;
 
+    // 2) "Leyendo placa" -> OCR real sobre la foto capturada.
+    setState(() => _paso = PasoAnalisis.analizando);
+    String? placa;
+    try {
+      placa = await _ocr.reconocerPlaca(imagePath);
+    } catch (_) {
+      placa = null; // si el OCR falla, se trata como "no reconocida".
+    }
+    if (!mounted || id != _analisisId) return;
+
+    // 3) "Consultando información"
     _lineaCtrl.stop();
     _lineaCtrl.reset();
+    setState(() => _paso = PasoAnalisis.listo);
+
+    if (placa == null) {
+      setState(() => _analizando = false);
+      _mostrarPlacaNoReconocida();
+      return;
+    }
+
+    final consulta = await _repository.consultarPorPlaca(placa);
+    if (!mounted || id != _analisisId) return;
+
+    setState(() => _analizando = false);
+
+    if (consulta == null) {
+      await _mostrarPlacaNoEncontrada(placa);
+      return;
+    }
+    await _irAlResultado(consulta);
+  }
+
+  /// Cierra la cámara, muestra el resultado y, al volver, reinicia el escáner.
+  Future<void> _irAlResultado(ConsultaVehiculo consulta) async {
+    final navigator = Navigator.of(context);
+    await _cerrarCamara();
+    if (!mounted) return;
+
+    await navigator.push(
+      MaterialPageRoute(
+        builder: (_) => CarInfoScreen(
+          consulta: consulta,
+          baseColor: kPrimaryBlue,
+        ),
+      ),
+    );
+    if (!mounted) return;
+
+    setState(() => _cargando = true);
+    _resetEscaner();
+    await _inicializarCamara();
+  }
+
+  /// Limpia la foto congelada y vuelve a mostrar el HUD para otra captura.
+  void _resetEscaner() {
+    if (!mounted) return;
     setState(() {
-      _paso = PasoAnalisis.listo;
+      _rutaFoto = null;
       _analizando = false;
+      _paso = PasoAnalisis.buscando;
     });
+    _lineaCtrl.stop();
+    _lineaCtrl.reset();
+    _cambiarHud(true);
+  }
+
+  /// Avisa que no se reconoció la placa y deja listo el escáner.
+  void _mostrarPlacaNoReconocida() {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('No se pudo reconocer la placa. Intenta de nuevo.'),
+      ),
+    );
+    _resetEscaner();
+  }
+
+  /// Muestra una pantalla de "no encontrado" con la placa detectada.
+  Future<void> _mostrarPlacaNoEncontrada(String placa) async {
+    final navigator = Navigator.of(context);
+    await _cerrarCamara();
+    if (!mounted) return;
+
+    await navigator.push(
+      MaterialPageRoute(
+        builder: (_) => SinResultadoScreen(
+          placa: placa,
+          baseColor: kPrimaryBlue,
+        ),
+      ),
+    );
+    if (!mounted) return;
+
+    setState(() => _cargando = true);
+    _resetEscaner();
+    await _inicializarCamara();
   }
 
   /// Una fila de la lista de progreso.
@@ -505,17 +634,18 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver, Ti
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _filaPaso(
-                      'Analizando Imagen',
+                      'Analizando imagen',
                       _paso != PasoAnalisis.imagen,
                       _paso == PasoAnalisis.imagen,
                     ),
                     _filaPaso(
-                      'Identificando Planta',
-                      _paso == PasoAnalisis.analizando || _paso == PasoAnalisis.listo,
+                      'Leyendo placa',
+                      _paso == PasoAnalisis.analizando ||
+                          _paso == PasoAnalisis.listo,
                       _paso == PasoAnalisis.buscando,
                     ),
                     _filaPaso(
-                      'Analizando planta',
+                      'Consultando información',
                       _paso == PasoAnalisis.listo,
                       _paso == PasoAnalisis.analizando,
                     ),
@@ -524,12 +654,23 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver, Ti
               ),
             ),
 
-          // CULTIVA +
+          // Título de la pantalla.
           Positioned(
-            top: 12,
-            left: size.width * 0.34,
+            top: 26,
+            left: 0,
+            right: 0,
             child: SafeArea(
-              child: Image.asset('assets/images/cultiva_+_blanco.png', width: size.width * 0.35,)
+              child: Center(
+                child: Text(
+                  'Escanear placa',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1,
+                  ),
+                ),
+              ),
             ),
           ),
 
@@ -683,7 +824,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver, Ti
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Text(
-                        'Encuadra tu planta',
+                        'Encuadra la placa',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 18,
@@ -691,24 +832,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver, Ti
                         ),
                       ),
                       const SizedBox(height: 60),
-                      // -----FILA DE OPCIONES ----
-                      SizedBox(
-                        height: 50,
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          physics: const BouncingScrollPhysics(), // Rebote estilo IOS
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: Row(
-                            spacing: 5,
-                            children: [
-                              CustomButtonText(text: 'Identificar Planta', isSelected: _opcionSeleccionada == 0,onPressed: () => setState(() => _opcionSeleccionada = 0),),
-                              CustomButtonText(text: 'Hierba', isSelected: _opcionSeleccionada == 1,onPressed: () => setState(() => _opcionSeleccionada = 1),),
-                              CustomButtonText(text: 'Arbol', isSelected: _opcionSeleccionada == 2,onPressed: () => setState(() => _opcionSeleccionada = 2),),
-                              CustomButtonText(text: 'Seta', isSelected: _opcionSeleccionada == 3,onPressed: () => setState(() => _opcionSeleccionada = 3),),
-                            ],
-                          ),
-                        ),
-                      ),
+                      // (el escáner consulta siempre por placa)
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         spacing: 55,
@@ -717,14 +841,14 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver, Ti
                             children: [
                               CustomButton(
                                 icon: Icons.photo_library,
-                                onPressed: () {},
+                                onPressed: _elegirDeGaleria,
                                 sizeIcon: 34,
                                 sizeButton: 50,
                                 backgroundColor: Colors.transparent,
                                 iconColor: Colors.white,
                               ),
                               Text(
-                                'Fotos',
+                                'Galería',
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontSize: 13
@@ -746,12 +870,16 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver, Ti
                           Column(
                             children: [
                               CustomButton(
-                                icon: Icons.flash_on,
-                                onPressed: () {},
+                                icon: _flashEncendido
+                                    ? Icons.flash_on
+                                    : Icons.flash_off,
+                                onPressed: _alternarFlash,
                                 sizeIcon: 34,
                                 sizeButton: 50,
                                 backgroundColor: Colors.transparent,
-                                iconColor: Colors.white,
+                                iconColor: _flashEncendido
+                                    ? Colors.amber
+                                    : Colors.white,
                               ),
                               Text(
                                 'Flash',
