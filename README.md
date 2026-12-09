@@ -1,4 +1,4 @@
-# Placa-App 🚗🔎
+# AUTODATA 🔎🚗
 
 App Flutter (MVP) para **consultar un vehículo por su placa**: escribes o
 escaneas la matrícula y la app muestra la ficha del vehículo, los datos del

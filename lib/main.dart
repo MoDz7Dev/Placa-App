@@ -43,6 +43,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppSystemBars(
         child: MaterialApp(
+        title: 'AUTODATA',
         theme: AppTheme().theme(),
         debugShowCheckedModeBanner: false,
         home: const HomeScreen(),
