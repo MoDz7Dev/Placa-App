@@ -305,6 +305,42 @@
           "fecha": "2026-03-05"
         }
       ]
+    },
+    {
+      "vehiculo": {
+        "placa": "ABC124",
+        "marca": "Suzuki",
+        "modelo": "Grand Vitara",
+        "anio": 2020,
+        "color": "Negro",
+        "tipo": "Camioneta",
+        "poliza": "POL-124124",
+        "copo": "12412412"
+      },
+      "conductor": {
+        "nombreCompleto": "Pedro Alaya Justiniano",
+        "ci": "8899001 SC",
+        "telefono": "+591 700-111222",
+        "brevete": {
+          "numero": "SC-124124",
+          "categoria": "Particular",
+          "vencimientoDias": -45
+        }
+      },
+      "deudas": [
+        {
+          "concepto": "Multa por mal estacionamiento",
+          "monto": 180,
+          "tipo": "multa",
+          "fecha": "2026-04-08"
+        },
+        {
+          "concepto": "Impuesto vehicular (RUAT) 2025",
+          "monto": 320,
+          "tipo": "impuesto",
+          "fecha": "2025-02-15"
+        }
+      ]
     }
   ]
 }
