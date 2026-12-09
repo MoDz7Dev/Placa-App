@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'scan_screen.dart';
 import 'placa_entry_screen.dart';
+import 'registro_screen.dart';
 
 class OptionsScreen extends StatelessWidget {
   final Color baseColor;
@@ -70,6 +71,26 @@ class OptionsScreen extends StatelessWidget {
                                 context,
                                 MaterialPageRoute(
                                   builder: (context) => PlateEntryScreen(
+                                    baseColor: baseColor,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        // Tarjeta 3: Registrar (navy)
+                        Expanded(
+                          child: _OptionCard(
+                            color: _navy,
+                            text: 'REGISTRAR\nVEHICULO',
+                            image: 'assets/images/auto_blanco1.png',
+                            imageAlignment: const Alignment(0.0, -0.1),
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => RegistroScreen(
                                     baseColor: baseColor,
                                   ),
                                 ),

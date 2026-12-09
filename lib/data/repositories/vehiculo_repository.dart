@@ -9,4 +9,7 @@ import 'package:placa_app/data/models/consulta_vehiculo.dart';
 abstract class VehiculoRepository {
   /// Devuelve el resultado de la consulta, o `null` si no hay coincidencias.
   Future<ConsultaVehiculo?> consultarPorPlaca(String criterio);
+
+  /// Guarda un vehículo/conductor registrado (simula subirlo a la BD).
+  Future<bool> registrarVehiculo(ConsultaVehiculo registro);
 }

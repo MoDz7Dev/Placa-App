@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:placa_app/data/models/consulta_vehiculo.dart';
 import 'package:placa_app/data/repositories/vehiculo_repository.dart';
+import 'package:placa_app/data/services/registros_store.dart';
 
 /// Implementación de [VehiculoRepository] que carga los datos de prueba
 /// desde `assets/data/vehiculos.json` (en vez de tenerlos hardcodeados).
@@ -12,10 +13,25 @@ import 'package:placa_app/data/repositories/vehiculo_repository.dart';
 class VehiculoRepositoryMock implements VehiculoRepository {
   static const String _assetPath = 'assets/data/vehiculos.json';
 
-  /// Caché: el JSON se lee una sola vez.
+  /// Caché: los datos se leen una sola vez.
   static Future<List<ConsultaVehiculo>>? _cache;
 
-  Future<List<ConsultaVehiculo>> _cargar() => _cache ??= _leerAsset();
+  final RegistrosStore _store = RegistrosStore();
+
+  Future<List<ConsultaVehiculo>> _cargar() => _cache ??= _leerTodo();
+
+  /// Mezcla los datos de demo con los registrados localmente.
+  Future<List<ConsultaVehiculo>> _leerTodo() async {
+    final seed = await _leerAsset();
+    final registrados = await _store.cargar();
+    final resultado = <ConsultaVehiculo>[...seed];
+    for (final r in registrados) {
+      resultado.removeWhere((e) =>
+          e.vehiculo.placa.toUpperCase() == r.vehiculo.placa.toUpperCase());
+      resultado.add(r);
+    }
+    return resultado;
+  }
 
   Future<List<ConsultaVehiculo>> _leerAsset() async {
     final raw = await rootBundle.loadString(_assetPath);
@@ -44,5 +60,14 @@ class VehiculoRepositoryMock implements VehiculoRepository {
       }
     }
     return null;
+  }
+
+  @override
+  Future<bool> registrarVehiculo(ConsultaVehiculo registro) async {
+    await _store.agregar(registro);
+    // Simula la latencia de "subir" a la base de datos.
+    await Future.delayed(const Duration(milliseconds: 600));
+    _cache = null; // fuerza recarga para que esté disponible en las búsquedas
+    return true;
   }
 }
