@@ -99,6 +99,212 @@
           "pagada": true
         }
       ]
+    },
+    {
+      "vehiculo": {
+        "placa": "LMN246",
+        "marca": "Toyota",
+        "modelo": "Hilux",
+        "anio": 2021,
+        "color": "Azul",
+        "tipo": "Camioneta",
+        "poliza": "POL-246801",
+        "copo": "24680101"
+      },
+      "conductor": {
+        "nombreCompleto": "Rodrigo Mamani Quispe",
+        "ci": "9988776 SC",
+        "telefono": "+591 733-12340",
+        "brevete": {
+          "numero": "SC-998877",
+          "categoria": "Profesional",
+          "vencimientoDias": 520
+        }
+      },
+      "deudas": [
+        {
+          "concepto": "Multa de tránsito por estacionamiento prohibido",
+          "monto": 120,
+          "tipo": "multa",
+          "fecha": "2026-02-10"
+        }
+      ]
+    },
+    {
+      "vehiculo": {
+        "placa": "PQR357",
+        "marca": "Chevrolet",
+        "modelo": "Aveo",
+        "anio": 2018,
+        "color": "Gris",
+        "tipo": "Automóvil",
+        "poliza": "POL-357913",
+        "copo": "35791355"
+      },
+      "conductor": {
+        "nombreCompleto": "Lucía Fernández Vaca",
+        "ci": "6655443 SC",
+        "brevete": {
+          "numero": "SC-665544",
+          "categoria": "Particular",
+          "vencimientoDias": -95
+        }
+      },
+      "deudas": [
+        {
+          "concepto": "Impuesto vehicular (RUAT) 2024",
+          "monto": 280,
+          "tipo": "impuesto",
+          "fecha": "2024-12-10"
+        },
+        {
+          "concepto": "Multa por circular sin revisión técnica",
+          "monto": 150,
+          "tipo": "multa",
+          "fecha": "2026-01-25"
+        }
+      ]
+    },
+    {
+      "vehiculo": {
+        "placa": "STU468",
+        "marca": "Ford",
+        "modelo": "Ranger",
+        "anio": 2023,
+        "color": "Negro",
+        "tipo": "Camioneta",
+        "copo": "46812345"
+      },
+      "conductor": {
+        "nombreCompleto": "Diego Suárez Roca",
+        "ci": "7744556 SC",
+        "telefono": "+591 744-55607",
+        "brevete": {
+          "numero": "SC-774455",
+          "categoria": "Profesional",
+          "vencimientoDias": 700
+        }
+      },
+      "deudas": []
+    },
+    {
+      "vehiculo": {
+        "placa": "VWX579",
+        "marca": "Renault",
+        "modelo": "Duster",
+        "anio": 2019,
+        "color": "Rojo",
+        "tipo": "Camioneta",
+        "poliza": "POL-579864",
+        "copo": "57986422"
+      },
+      "conductor": {
+        "nombreCompleto": "Carla Rojas Antelo",
+        "ci": "5522334 SC",
+        "brevete": {
+          "numero": "SC-552233",
+          "categoria": "Particular",
+          "vencimientoDias": 20
+        }
+      },
+      "deudas": [
+        {
+          "concepto": "Peaje autopista pendiente",
+          "monto": 45,
+          "tipo": "peaje",
+          "fecha": "2026-04-15"
+        }
+      ]
+    },
+    {
+      "vehiculo": {
+        "placa": "YZA680",
+        "marca": "Hyundai",
+        "modelo": "Tucson",
+        "anio": 2022,
+        "color": "Blanco",
+        "tipo": "Camioneta",
+        "copo": "68024680"
+      },
+      "conductor": {
+        "nombreCompleto": "Jorge Camacho Gil",
+        "ci": "4411223 SC",
+        "brevete": {
+          "numero": "SC-441122",
+          "categoria": "Particular",
+          "vencimientoDias": 300
+        }
+      },
+      "deudas": []
+    },
+    {
+      "vehiculo": {
+        "placa": "BCD791",
+        "marca": "Volkswagen",
+        "modelo": "Gol",
+        "anio": 2017,
+        "color": "Plata",
+        "tipo": "Automóvil",
+        "poliza": "POL-791024",
+        "copo": "79102499"
+      },
+      "conductor": {
+        "nombreCompleto": "Ana María Cruz",
+        "ci": "3344556 SC",
+        "brevete": {
+          "numero": "SC-334455",
+          "categoria": "Particular",
+          "vencimientoDias": -400
+        }
+      },
+      "deudas": [
+        {
+          "concepto": "Impuesto vehicular (RUAT) 2023",
+          "monto": 400,
+          "tipo": "impuesto",
+          "fecha": "2023-11-30"
+        },
+        {
+          "concepto": "Recargo por pago fuera de plazo",
+          "monto": 60,
+          "tipo": "otro",
+          "fecha": "2024-01-15"
+        },
+        {
+          "concepto": "Multa por alcoholemia",
+          "monto": 250,
+          "tipo": "multa",
+          "fecha": "2025-06-20"
+        }
+      ]
+    },
+    {
+      "vehiculo": {
+        "placa": "KLM024",
+        "marca": "Nissan",
+        "modelo": "Frontier",
+        "anio": 2024,
+        "color": "Gris",
+        "tipo": "Camioneta",
+        "copo": "02468135"
+      },
+      "conductor": {
+        "nombreCompleto": "Andrés Chávez Roca",
+        "ci": "5566778 SC",
+        "brevete": {
+          "numero": "SC-556677",
+          "categoria": "Profesional",
+          "vencimientoDias": 25
+        }
+      },
+      "deudas": [
+        {
+          "concepto": "Multa por exceso de velocidad",
+          "monto": 130,
+          "tipo": "multa",
+          "fecha": "2026-03-05"
+        }
+      ]
     }
   ]
 }

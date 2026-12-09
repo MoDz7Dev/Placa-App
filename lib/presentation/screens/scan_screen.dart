@@ -654,21 +654,16 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver, Ti
               ),
             ),
 
-          // Título de la pantalla.
+          // Logo AUTODATA.
           Positioned(
-            top: 26,
+            top: 8,
             left: 0,
             right: 0,
             child: SafeArea(
               child: Center(
-                child: Text(
-                  'Escanear placa',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1,
-                  ),
+                child: Image.asset(
+                  'assets/images/IconoAUTODATA.png',
+                  width: size.width * 0.22,
                 ),
               ),
             ),
@@ -831,7 +826,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver, Ti
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-                      const SizedBox(height: 60),
+                      const SizedBox(height: 16),
                       // (el escáner consulta siempre por placa)
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,

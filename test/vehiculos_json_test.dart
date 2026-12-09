@@ -12,7 +12,8 @@ void main() {
         .map((e) => ConsultaVehiculo.fromJson(e as Map<String, dynamic>))
         .toList();
 
-    expect(lista.length, 3);
+    expect(lista.length, 10);
+    expect(lista.any((c) => c.vehiculo.placa == 'LMN246'), isTrue);
 
     final abc = lista.firstWhere((c) => c.vehiculo.placa == 'ABC123');
     expect(abc.tieneDeudas, isTrue);
