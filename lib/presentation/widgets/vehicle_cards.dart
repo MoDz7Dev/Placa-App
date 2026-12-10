@@ -39,15 +39,22 @@ class VehicleCards extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Ubica tu vehiculo en la cudad',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
+              // Flexible para que el título pueda reducirse/wrapear y no
+              // desborde en pantallas angostas o con texto ampliado.
+              const Flexible(
+                child: Text(
+                  'Ubica tu vehículo en la ciudad',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
-              Icon(Icons.location_pin, color: Colors.white70, size: 20),
+              const SizedBox(width: 8),
+              const Icon(Icons.location_pin, color: Colors.white70, size: 20),
             ],
           ),
         ),
@@ -114,20 +121,28 @@ class _VehicleCard extends StatelessWidget {
           // Precio.
           Row(
             children: [
-              Text(
-                vehicle.price,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
+              Flexible(
+                child: Text(
+                  vehicle.price,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
               const SizedBox(width: 4),
-              Text(
-                vehicle.period,
-                style: const TextStyle(
-                  color: Colors.white54,
-                  fontSize: 10,
+              Flexible(
+                child: Text(
+                  vehicle.period,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white54,
+                    fontSize: 10,
+                  ),
                 ),
               ),
             ],

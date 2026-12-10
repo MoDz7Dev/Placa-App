@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 
 import 'hero_ellipse_slide.dart';
 import 'map_route_animation.dart';
+import 'plate_scan_slide.dart';
 import 'vehicle_cards.dart';
 
 /// Tipo de contenido que muestra un slide.
 /// - [image]: una imagen de asset (comportamiento original).
 /// - [mapRoute]: bloque con cards de vehículos + mapa animado con recorrido.
 /// - [hero]: portada con elipse de color, logo y auto grande (slide 1).
-enum SlideContentType { image, mapRoute, hero }
+/// - [plateScan]: visor con animación de escaneo de placa (slide 3).
+enum SlideContentType { image, mapRoute, hero, plateScan }
 
 class SlideData {
   final String image;
@@ -26,6 +28,9 @@ class SlideData {
   /// Lista de vehículos a mostrar cuando [type] es [SlideContentType.mapRoute].
   final List<VehicleData> vehicles;
 
+  /// Placa que se escanea cuando [type] es [SlideContentType.plateScan].
+  final String plate;
+
   SlideData({
     required this.image,
     required this.title,
@@ -37,6 +42,7 @@ class SlideData {
     this.type = SlideContentType.image,
     this.logo = '',
     this.vehicles = const [],
+    this.plate = 'ABC-124',
   });
 }
 
@@ -94,6 +100,16 @@ class _CarouselSliderState extends State<CarouselSlider> {
                   title: slide.title,
                   subtitle: slide.subtitle,
                   color: slide.color,
+                );
+              }
+
+              // Slide con el visor y la animación de escaneo de placa.
+              if (slide.type == SlideContentType.plateScan) {
+                return PlateScanSlide(
+                  title: slide.title,
+                  subtitle: slide.subtitle,
+                  color: slide.color,
+                  plate: slide.plate,
                 );
               }
 

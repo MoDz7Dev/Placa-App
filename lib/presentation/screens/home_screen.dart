@@ -52,12 +52,15 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
     SlideData(
       image: 'assets/images/auto_blanco.png',
-      title: 'Conoce el estado de tu auto',
-      subtitle: 'Revisa el historial de mantenimiento y el estado actual de tu vehículo con un solo toque.',
+      title: 'Escanea la placa al instante',
+      subtitle:
+          'Encuentra los datos del vehículo de tu preferencia con un solo escaneo.',
       scale: 1.0,
-      color: const Color(0xFFE0E0E0),
+      color: kPrimaryBlue,
       xOffset: 0.0,
       yOffset: 0.0,
+      type: SlideContentType.plateScan, // <--- Visor con escaneo animado
+      plate: 'ABC-124',
     ),
   ];
 
