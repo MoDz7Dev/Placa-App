@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
+import 'hero_ellipse_slide.dart';
 import 'map_route_animation.dart';
 import 'vehicle_cards.dart';
 
 /// Tipo de contenido que muestra un slide.
 /// - [image]: una imagen de asset (comportamiento original).
 /// - [mapRoute]: bloque con cards de vehículos + mapa animado con recorrido.
-enum SlideContentType { image, mapRoute }
+/// - [hero]: portada con elipse de color, logo y auto grande (slide 1).
+enum SlideContentType { image, mapRoute, hero }
 
 class SlideData {
   final String image;
@@ -17,6 +19,9 @@ class SlideData {
   final double xOffset;
   final double yOffset;
   final SlideContentType type;
+
+  /// Logo a mostrar cuando [type] es [SlideContentType.hero].
+  final String logo;
 
   /// Lista de vehículos a mostrar cuando [type] es [SlideContentType.mapRoute].
   final List<VehicleData> vehicles;
@@ -30,6 +35,7 @@ class SlideData {
     this.xOffset = 0.0,
     this.yOffset = 0.0,
     this.type = SlideContentType.image,
+    this.logo = '',
     this.vehicles = const [],
   });
 }
@@ -79,6 +85,18 @@ class _CarouselSliderState extends State<CarouselSlider> {
             itemCount: widget.slides.length,
             itemBuilder: (context, index) {
               final slide = widget.slides[index];
+
+              // El slide "hero" tiene su propio layout (elipse + logo + auto).
+              if (slide.type == SlideContentType.hero) {
+                return HeroEllipseSlide(
+                  logo: slide.logo,
+                  carImage: slide.image,
+                  title: slide.title,
+                  subtitle: slide.subtitle,
+                  color: slide.color,
+                );
+              }
+
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
