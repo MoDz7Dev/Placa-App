@@ -20,10 +20,10 @@ class _HomeScreenState extends State<HomeScreen> {
       subtitle:
           'Resuelve los problemas de tu auto, creando un seguro especial para ti.',
       scale: 1.4,
-      color: const Color(0xFF2C5282), // Azul oscuro
-      xOffset: 20.0, // <--- Ajustado: Un poquito a la derecha
+      color: const Color(0xFF2C5282),
+      xOffset: 20.0,
       yOffset: 0.0,
-      type: SlideContentType.hero, // <--- Slide con elipse + logo + auto
+      type: SlideContentType.hero,
       logo: 'assets/images/cultiva_+_blanco.png',
     ),
     SlideData(
