@@ -43,7 +43,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.byType(CarInfoScreen), findsOneWidget);
-    expect(find.text('Suzuki Jimny 4x4 · 2019'), findsOneWidget);
+    expect(find.text('Suzuki'), findsWidgets);
+    expect(find.text('Jimny 4x4'), findsWidgets);
 
     // El propietario y la póliza vienen de la BD cargada.
     await tester.scrollUntilVisible(find.text('Póliza de seguro'), 250);

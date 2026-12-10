@@ -77,24 +77,30 @@ void main() {
     );
     await tester.pump();
 
-    // Encabezado con la placa (aparece también en la ficha del vehículo).
+    // Cabecera: marca grande, VIN y grid de datos técnicos.
     expect(find.text('1234ABC'), findsWidgets);
-    expect(find.text('Suzuki Jimny 4x4 · 2019'), findsOneWidget);
+    expect(find.text('Suzuki'), findsWidgets);
+    expect(find.text('Jimny 4x4'), findsWidgets);
+    expect(find.text('JS3JB74V0K4100231'), findsWidgets);
+    expect(find.text('VIN'), findsOneWidget);
+    expect(find.text('Marca'), findsOneWidget);
+    expect(find.text('Modelo'), findsOneWidget);
+    expect(find.text('Año'), findsOneWidget);
 
-    // Datos técnicos nuevos.
-    expect(find.text('N° motor'), findsOneWidget);
+    // Datos del vehículo (más abajo).
+    await tester.scrollUntilVisible(find.text('N° motor'), 250);
     expect(find.text('K14B-1189345'), findsOneWidget);
 
     // Propietario.
     await tester.scrollUntilVisible(find.text('Propietario'), 250);
     expect(find.text('María López Vargas'), findsOneWidget);
     expect(find.text('CI: 9988776 SC'), findsOneWidget);
-    expect(find.text('Persona natural'.toUpperCase()), findsOneWidget);
+    expect(find.text('PERSONA NATURAL'), findsOneWidget);
 
     // Póliza de seguro con su badge de vigencia y prima.
     await tester.scrollUntilVisible(find.text('Póliza de seguro'), 250);
     expect(find.text('BISA Seguros'), findsOneWidget);
-    expect(find.text('POL-123456'), findsOneWidget);
+    expect(find.text('POL-123456'), findsWidgets);
     // "VIGENTE" aparece en el brevete y también en la póliza.
     expect(find.text('VIGENTE'), findsWidgets);
     expect(find.textContaining('1.450,00'), findsOneWidget);
