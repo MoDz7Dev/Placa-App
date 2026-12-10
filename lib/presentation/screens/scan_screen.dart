@@ -7,6 +7,7 @@ import 'package:placa_app/config/theme/app_theme.dart';
 import 'package:placa_app/data/models/consulta_vehiculo.dart';
 import 'package:placa_app/data/repositories/vehiculo_repository.dart';
 import 'package:placa_app/data/repositories/vehiculo_repository_mock.dart';
+import 'package:placa_app/data/services/historial_store.dart';
 import 'package:placa_app/data/services/plate_ocr_service.dart';
 import 'package:placa_app/presentation/screens/car_info_screen.dart';
 import 'package:placa_app/presentation/screens/sin_resultado_screen.dart';
@@ -38,6 +39,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver, Ti
   // ─── OCR + datos (mock) ───
   final PlateOcrService _ocr = PlateOcrService();
   final VehiculoRepository _repository = VehiculoRepositoryMock();
+  final HistorialStore _historial = HistorialStore();
   final ImagePicker _picker = ImagePicker();
   bool _flashEncendido = false;
   String? _rutaFoto;      // ruta de la foto capturada (freeze frame)
@@ -428,6 +430,10 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver, Ti
   Future<void> _irAlResultado(ConsultaVehiculo consulta) async {
     final navigator = Navigator.of(context);
     await _cerrarCamara();
+    if (!mounted) return;
+
+    // Guarda la consulta en el historial local antes de abrir la ficha.
+    await _historial.agregar(consulta);
     if (!mounted) return;
 
     await navigator.push(

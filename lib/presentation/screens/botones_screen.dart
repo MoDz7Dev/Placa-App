@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'scan_screen.dart';
 import 'placa_entry_screen.dart';
 import 'registro_screen.dart';
+import 'historial_screen.dart';
 
 class OptionsScreen extends StatelessWidget {
   final Color baseColor;
@@ -25,12 +26,28 @@ class OptionsScreen extends StatelessWidget {
               children: [
                 // --- Barra superior con botón atrás ---
                 Padding(
-                  padding: const EdgeInsets.only(top: 8, left: 8),
+                  padding: const EdgeInsets.only(top: 8, left: 8, right: 8),
                   child: Row(
                     children: [
                       IconButton(
                         icon: const Icon(Icons.arrow_back_ios_new, color: _navy),
                         onPressed: () => Navigator.pop(context),
+                      ),
+                      const Spacer(),
+                      // Acceso al historial de vehículos consultados.
+                      IconButton(
+                        tooltip: 'Historial',
+                        icon: const Icon(Icons.history, color: _navy),
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => HistorialScreen(
+                                baseColor: baseColor,
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),

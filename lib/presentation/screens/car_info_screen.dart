@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:placa_app/config/formatters.dart';
+import 'package:placa_app/config/vehiculo_assets.dart';
 import 'package:placa_app/data/models/consulta_vehiculo.dart';
 
 // ── Paleta clara de la ficha (estilo "car report") ──────────────────
@@ -216,7 +217,7 @@ class CarInfoScreen extends StatelessWidget {
 
   // ── Foto del auto (assets/images) ─────────────────────────────────
   Widget _buildCarImage(Vehiculo v) {
-    final String? ruta = _imagenVehiculo(v);
+    final String? ruta = imagenVehiculo(v);
 
     return SizedBox(
       height: 186,
@@ -224,29 +225,13 @@ class CarInfoScreen extends StatelessWidget {
         child: ruta != null
             ? Image.asset(ruta, height: 186, fit: BoxFit.contain)
             : Icon(
-                _esMoto(v) ? Icons.two_wheeler : Icons.directions_car,
+                esMotocicleta(v) ? Icons.two_wheeler : Icons.directions_car,
                 size: 104,
                 color: _kLine,
               ),
       ),
     );
   }
-
-  /// Usa la imagen del registro; si no tiene, elige un PNG de assets
-  /// según el color/tipo del vehículo.
-  String? _imagenVehiculo(Vehiculo v) {
-    if (v.imagen != null) return v.imagen;
-    if (_esMoto(v)) return null;
-
-    final String color = v.color.toLowerCase();
-    if (color.contains('verde')) return 'assets/images/auto_verde.png';
-    if (color.contains('azul') || color.contains('negro')) {
-      return 'assets/images/auto_suzuki.png';
-    }
-    return 'assets/images/auto_blanco.png';
-  }
-
-  bool _esMoto(Vehiculo v) => v.tipo.toLowerCase().contains('moto');
 
   // ── Grid de datos técnicos (3 columnas) ───────────────────────────
   Widget _buildSpecs(Vehiculo v) {

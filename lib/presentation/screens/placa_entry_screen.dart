@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:placa_app/config/theme/app_theme.dart';
 import 'package:placa_app/data/repositories/vehiculo_repository.dart';
 import 'package:placa_app/data/repositories/vehiculo_repository_mock.dart';
+import 'package:placa_app/data/services/historial_store.dart';
 import 'package:placa_app/presentation/screens/car_info_screen.dart';
 import 'package:placa_app/presentation/screens/sin_resultado_screen.dart';
 import '../widgets/custom_action_button.dart';
@@ -10,7 +11,14 @@ import '../widgets/custom_action_button.dart';
 class PlateEntryScreen extends StatefulWidget {
   final Color baseColor; 
 
-  const PlateEntryScreen({super.key, required this.baseColor});
+  /// Fuente de datos; por defecto el mock local (se inyecta en los tests).
+  final VehiculoRepository? repository;
+
+  const PlateEntryScreen({
+    super.key,
+    required this.baseColor,
+    this.repository,
+  });
 
   @override
   State<PlateEntryScreen> createState() => _PlateEntryScreenState();
@@ -20,7 +28,11 @@ class _PlateEntryScreenState extends State<PlateEntryScreen> {
   final TextEditingController _plateController = TextEditingController();
   
   /// Fuente de datos (por ahora un mock local).
-  final VehiculoRepository _repository = VehiculoRepositoryMock();
+  late final VehiculoRepository _repository =
+      widget.repository ?? VehiculoRepositoryMock();
+
+  /// Historial local de las consultas realizadas.
+  final HistorialStore _historial = HistorialStore();
 
   /// `true` mientras se ejecuta la consulta.
   bool _buscando = false;
@@ -107,6 +119,10 @@ class _PlateEntryScreenState extends State<PlateEntryScreen> {
       );
       return;
     }
+
+    // Deja la consulta en el historial local antes de abrir la ficha.
+    await _historial.agregar(consulta);
+    if (!mounted) return;
 
     Navigator.push(
       context,
