@@ -37,6 +37,16 @@ class _PlateEntryScreenState extends State<PlateEntryScreen> {
     'COPO',
   ];
 
+  /// Placas de la base de datos de prueba (aparecen como atajos).
+  static const List<String> _placasDemo = [
+    'ABC123',
+    'XYZ456',
+    'JKL789',
+    'NVB512',
+    'TCH845',
+    'RSD963',
+  ];
+
   // Función para cambiar el texto de ayuda (hint) según el criterio
   String get _hintText {
     switch (_selectedCriterio) {
@@ -145,12 +155,16 @@ class _PlateEntryScreenState extends State<PlateEntryScreen> {
                       icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
                       onPressed: () => Navigator.pop(context),
                     ),
-                    const Text(
-                      'Ingresar Placa',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
+                    const Expanded(
+                      child: Text(
+                        'Buscar por información',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ],
@@ -173,7 +187,7 @@ class _PlateEntryScreenState extends State<PlateEntryScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'Ingresa los datos\nde tu auto',
+                        'Busca un vehículo\ningresando su placa',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 32,
@@ -265,6 +279,42 @@ class _PlateEntryScreenState extends State<PlateEntryScreen> {
                           ),
                         ),
                       ),
+                      // Atajos con las placas cargadas en la BD de prueba.
+                      if (_selectedCriterio == 'PLACA PTA') ...[
+                        const SizedBox(height: 22),
+                        const Text(
+                          'Placas de prueba',
+                          style:
+                              TextStyle(color: Colors.white54, fontSize: 13),
+                        ),
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final placa in _placasDemo)
+                              ActionChip(
+                                label: Text(placa),
+                                labelStyle: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: 1,
+                                ),
+                                backgroundColor: const Color(0xFF2A2D33),
+                                side: BorderSide(
+                                  color: Colors.white.withValues(alpha: 0.18),
+                                ),
+                                onPressed: () {
+                                  setState(() {
+                                    _plateController.text = placa;
+                                    _errorTexto = null;
+                                  });
+                                },
+                              ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),

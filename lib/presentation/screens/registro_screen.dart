@@ -97,6 +97,13 @@ class _RegistroScreenState extends State<RegistroScreen> {
           vencimiento: _vencimiento,
         ),
       ),
+      // El registrante queda como propietario del vehículo.
+      propietario: Propietario(
+        nombreCompleto: _nombre.text.trim(),
+        ci: _ci.text.trim(),
+        telefono:
+            _telefono.text.trim().isNotEmpty ? _telefono.text.trim() : null,
+      ),
     );
 
     final ok = await _repository.registrarVehiculo(consulta);

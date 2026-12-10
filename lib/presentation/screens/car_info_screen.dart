@@ -18,6 +18,8 @@ class CarInfoScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final v = consulta.vehiculo;
+    final prop = consulta.propietario;
+    final pol = consulta.poliza;
 
     return Scaffold(
       backgroundColor: kDarkBackground,
@@ -33,14 +35,19 @@ class CarInfoScreen extends StatelessWidget {
                   _Tarjeta(
                     child: Row(
                       children: [
+                        // Foto del vehículo (si el registro la tiene).
                         Container(
-                          padding: const EdgeInsets.all(14),
+                          width: 88,
+                          height: 62,
+                          padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
-                            color: baseColor,
+                            color: baseColor.withValues(alpha: 0.35),
                             borderRadius: BorderRadius.circular(14),
                           ),
-                          child: const Icon(Icons.directions_car,
-                              color: Colors.white, size: 30),
+                          child: v.imagen != null
+                              ? Image.asset(v.imagen!, fit: BoxFit.contain)
+                              : const Icon(Icons.directions_car,
+                                  color: Colors.white, size: 30),
                         ),
                         const SizedBox(width: 16),
                         Expanded(
@@ -102,8 +109,26 @@ class CarInfoScreen extends StatelessWidget {
                         _FilaInfo(etiqueta: 'Año', valor: '${v.anio}'),
                         _FilaInfo(etiqueta: 'Color', valor: v.color),
                         _FilaInfo(etiqueta: 'Tipo', valor: v.tipo),
-                        if (v.poliza != null)
-                          _FilaInfo(etiqueta: 'Póliza', valor: v.poliza!),
+                        if (v.clase != null)
+                          _FilaInfo(etiqueta: 'Clase', valor: v.clase!),
+                        if (v.uso != null)
+                          _FilaInfo(etiqueta: 'Uso', valor: v.uso!),
+                        if (v.combustible != null)
+                          _FilaInfo(
+                            etiqueta: 'Combustible',
+                            valor: v.combustible!,
+                          ),
+                        if (v.cilindraje != null)
+                          _FilaInfo(
+                            etiqueta: 'Cilindraje',
+                            valor: '${v.cilindraje} cc',
+                          ),
+                        if (v.asientos != null)
+                          _FilaInfo(etiqueta: 'Asientos', valor: '${v.asientos}'),
+                        if (v.motor != null)
+                          _FilaInfo(etiqueta: 'N° motor', valor: v.motor!),
+                        if (v.serie != null)
+                          _FilaInfo(etiqueta: 'N° serie (VIN)', valor: v.serie!),
                         if (v.copo != null)
                           _FilaInfo(etiqueta: 'Copo', valor: v.copo!),
                         if (v.placaAnterior != null)
@@ -115,6 +140,76 @@ class CarInfoScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
+
+                  // ── Propietario ──
+                  if (prop != null) ...[
+                    _Seccion(
+                      titulo: 'Propietario',
+                      icono: prop.esEmpresa
+                          ? Icons.business_outlined
+                          : Icons.person_pin_outlined,
+                      baseColor: baseColor,
+                      trailing: _ChipInfo(texto: prop.tipo, color: baseColor),
+                      child: Column(
+                        children: [
+                          Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 24,
+                                backgroundColor: baseColor,
+                                child: Icon(
+                                  prop.esEmpresa
+                                      ? Icons.business
+                                      : Icons.person,
+                                  color: Colors.white,
+                                  size: 26,
+                                ),
+                              ),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      prop.nombreCompleto,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      '${prop.esEmpresa ? 'NIT' : 'CI'}: ${prop.ci}',
+                                      style: const TextStyle(
+                                        color: Colors.white60,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (prop.telefono != null) ...[
+                            const SizedBox(height: 12),
+                            _FilaInfo(
+                              etiqueta: 'Teléfono',
+                              valor: prop.telefono!,
+                            ),
+                          ],
+                          if (prop.direccion != null)
+                            _FilaInfo(
+                              etiqueta: 'Dirección',
+                              valor: prop.direccion!,
+                            ),
+                          if (prop.email != null)
+                            _FilaInfo(etiqueta: 'Correo', valor: prop.email!),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
 
                   // ── Datos del conductor ──
                   _Seccion(
@@ -202,6 +297,55 @@ class CarInfoScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
 
+                  // ── Póliza de seguro ──
+                  _Seccion(
+                    titulo: 'Póliza de seguro',
+                    icono: Icons.verified_user_outlined,
+                    baseColor: baseColor,
+                    trailing:
+                        pol != null ? _BadgeVigencia(estado: pol.estado) : null,
+                    child: pol == null
+                        ? const _TextoVacio(
+                            mensaje: 'Sin póliza de seguro registrada',
+                          )
+                        : Column(
+                            children: [
+                              _FilaInfo(
+                                etiqueta: 'N° póliza',
+                                valor: consulta.numeroPoliza ?? '—',
+                              ),
+                              _FilaInfo(
+                                etiqueta: 'Aseguradora',
+                                valor: pol.aseguradora,
+                              ),
+                              if (pol.cobertura != null)
+                                _FilaInfo(
+                                  etiqueta: 'Cobertura',
+                                  valor: pol.cobertura!,
+                                ),
+                              _FilaInfo(
+                                etiqueta: 'Vigencia desde',
+                                valor: formatFecha(pol.inicio),
+                              ),
+                              _FilaInfo(
+                                etiqueta: 'Vigencia hasta',
+                                valor: formatFecha(pol.vencimiento),
+                              ),
+                              _FilaInfo(
+                                etiqueta: 'Días restantes',
+                                valor: _textoDiasRestantes(pol.diasRestantes),
+                                valorColor: _colorVigencia(pol.estado),
+                              ),
+                              if (pol.prima != null)
+                                _FilaInfo(
+                                  etiqueta: 'Prima anual',
+                                  valor: formatBs(pol.prima!),
+                                ),
+                            ],
+                          ),
+                  ),
+                  const SizedBox(height: 16),
+
                   // ── Deudas ──
                   _Seccion(
                     titulo: 'Deudas pendientes',
@@ -264,6 +408,18 @@ class CarInfoScreen extends StatelessWidget {
         return const Color(0xFFFF5A5F);
     }
   }
+
+  /// Color según la vigencia de la póliza.
+  static Color _colorVigencia(EstadoVigencia estado) {
+    switch (estado) {
+      case EstadoVigencia.vigente:
+        return const Color(0xFF37D67A);
+      case EstadoVigencia.porVencer:
+        return const Color(0xFFFFB020);
+      case EstadoVigencia.vencido:
+        return const Color(0xFFFF5A5F);
+    }
+  }
 }
 // ══════════════════════════════════════════════════════════════════
 // Widgets auxiliares
@@ -284,12 +440,16 @@ class _BarraSuperior extends StatelessWidget {
             icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
             onPressed: () => Navigator.pop(context),
           ),
-          const Text(
-            'Resultado de la consulta',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
+          const Expanded(
+            child: Text(
+              'Resultado de la consulta',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ],
@@ -551,3 +711,111 @@ class _FilaDeuda extends StatelessWidget {
     );
   }
 }
+
+/// Badge del estado de vigencia de la póliza (vigente / por vencer / vencida).
+class _BadgeVigencia extends StatelessWidget {
+  final EstadoVigencia estado;
+  const _BadgeVigencia({required this.estado});
+
+  @override
+  Widget build(BuildContext context) {
+    late final String texto;
+    late final Color color;
+    late final IconData icono;
+    switch (estado) {
+      case EstadoVigencia.vigente:
+        texto = 'VIGENTE';
+        color = const Color(0xFF37D67A);
+        icono = Icons.verified;
+        break;
+      case EstadoVigencia.porVencer:
+        texto = 'POR VENCER';
+        color = const Color(0xFFFFB020);
+        icono = Icons.warning_amber_rounded;
+        break;
+      case EstadoVigencia.vencido:
+        texto = 'VENCIDA';
+        color = const Color(0xFFFF5A5F);
+        icono = Icons.error_outline;
+        break;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.18),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withValues(alpha: 0.6)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icono, color: color, size: 14),
+          const SizedBox(width: 4),
+          Text(
+            texto,
+            style: TextStyle(
+              color: color,
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Chip pequeño con texto (ej. "Persona natural" / "Empresa").
+class _ChipInfo extends StatelessWidget {
+  final String texto;
+  final Color color;
+  const _ChipInfo({required this.texto, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.22),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withValues(alpha: 0.55)),
+      ),
+      child: Text(
+        texto.toUpperCase(),
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 10.5,
+          fontWeight: FontWeight.bold,
+          letterSpacing: 0.4,
+        ),
+      ),
+    );
+  }
+}
+
+/// Mensaje para secciones que no tienen datos (ej. sin póliza).
+class _TextoVacio extends StatelessWidget {
+  final String mensaje;
+  const _TextoVacio({required this.mensaje});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          const Icon(Icons.info_outline, color: Colors.white38, size: 20),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              mensaje,
+              style: const TextStyle(color: Colors.white54, fontSize: 14),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+

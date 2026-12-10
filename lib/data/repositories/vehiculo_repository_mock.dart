@@ -46,21 +46,25 @@ class VehiculoRepositoryMock implements VehiculoRepository {
     // Simula la latencia de una consulta de red.
     await Future.delayed(const Duration(milliseconds: 900));
 
-    final consulta = criterio.trim().toUpperCase();
+    final consulta = _normalizar(criterio);
     if (consulta.isEmpty) return null;
 
     final baseDatos = await _cargar();
     for (final item in baseDatos) {
       final v = item.vehiculo;
-      if (v.placa.toUpperCase() == consulta ||
-          (v.poliza?.toUpperCase() == consulta) ||
-          (v.placaAnterior?.toUpperCase() == consulta) ||
-          (v.copo?.toUpperCase() == consulta)) {
+      // Se busca por placa, póliza, placa anterior o copo. Se normaliza para
+      // aceptar valores escritos como "ABC-123", "abc 123", etc.
+      final candidatos = <String?>[v.placa, v.poliza, v.placaAnterior, v.copo];
+      if (candidatos.any((c) => c != null && _normalizar(c) == consulta)) {
         return item;
       }
     }
     return null;
   }
+
+  /// Deja el criterio comparable: sin espacios ni guiones y en mayúsculas.
+  static String _normalizar(String valor) =>
+      valor.toUpperCase().replaceAll(RegExp(r'[\s\-]'), '');
 
   @override
   Future<bool> registrarVehiculo(ConsultaVehiculo registro) async {
