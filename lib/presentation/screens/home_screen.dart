@@ -16,12 +16,15 @@ class _HomeScreenState extends State<HomeScreen> {
   final List<SlideData> _slides = [
     SlideData(
       image: 'assets/images/auto_suzuki.png',
-      title: 'Consulta cualquier vehículo por su placa',
+      title: 'Controla el seguro de tu coche',
       subtitle:
-          'Escanea la matrícula con la cámara o escríbela y obtén la ficha del auto al instante.',
-      scale: 1.2,
+          'Resuelve los problemas de tu auto, creando un seguro especial para ti.',
+      scale: 1.4,
       color: const Color(0xFF2C5282),
-      xOffset: 10.0,
+      xOffset: 20.0,
+      yOffset: 0.0,
+      type: SlideContentType.hero,
+      logo: 'assets/images/cultiva_+_blanco.png',
     ),
     SlideData(
       image: 'assets/images/auto_verde.png',
