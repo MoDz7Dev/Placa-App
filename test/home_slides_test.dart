@@ -82,7 +82,7 @@ void main() {
 
     // Fase 1: barrido del láser.
     expect(find.text('Escaneando placa...'), findsOneWidget);
-    expect(find.text('ABC-124'), findsOneWidget);
+    expect(find.text('1234-ABC'), findsOneWidget);
 
     // Fase 2: verificación (~0.59 del ciclo).
     await tester.pump(const Duration(milliseconds: 2000));

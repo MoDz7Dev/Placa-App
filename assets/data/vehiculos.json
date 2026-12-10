@@ -2,7 +2,7 @@
   "vehiculos": [
     {
       "vehiculo": {
-        "placa": "ABC123",
+        "placa": "1234ABC",
         "marca": "Suzuki",
         "modelo": "Jimny 4x4",
         "anio": 2019,
@@ -16,7 +16,7 @@
         "motor": "K14B-1189345",
         "serie": "JS3JB74V0K4100231",
         "poliza": "POL-123456",
-        "placaAnterior": "XTR789",
+        "placaAnterior": "7890XTR",
         "copo": "12345678",
         "imagen": "assets/images/auto_suzuki.png"
       },
@@ -68,7 +68,7 @@
     },
     {
       "vehiculo": {
-        "placa": "XYZ456",
+        "placa": "5678XYZ",
         "marca": "Nissan",
         "modelo": "Rogue",
         "anio": 2022,
@@ -114,7 +114,7 @@
     },
     {
       "vehiculo": {
-        "placa": "JKL789",
+        "placa": "1111JKL",
         "marca": "Toyota",
         "modelo": "Corolla",
         "anio": 2020,
@@ -167,7 +167,7 @@
     },
     {
       "vehiculo": {
-        "placa": "LMN246",
+        "placa": "2468LMN",
         "marca": "Toyota",
         "modelo": "Hilux",
         "anio": 2021,
@@ -219,7 +219,7 @@
 
     {
       "vehiculo": {
-        "placa": "PQR357",
+        "placa": "3579PQR",
         "marca": "Chevrolet",
         "modelo": "Aveo",
         "anio": 2018,
@@ -274,7 +274,7 @@
     },
     {
       "vehiculo": {
-        "placa": "STU468",
+        "placa": "4680STU",
         "marca": "Ford",
         "modelo": "Ranger",
         "anio": 2023,
@@ -311,7 +311,7 @@
 
     {
       "vehiculo": {
-        "placa": "VWX579",
+        "placa": "5791VWX",
         "marca": "Renault",
         "modelo": "Duster",
         "anio": 2019,
@@ -362,7 +362,7 @@
     },
     {
       "vehiculo": {
-        "placa": "YZA680",
+        "placa": "6802YZA",
         "marca": "Hyundai",
         "modelo": "Tucson",
         "anio": 2022,
@@ -398,7 +398,7 @@
 
     {
       "vehiculo": {
-        "placa": "BCD791",
+        "placa": "7913BCD",
         "marca": "Volkswagen",
         "modelo": "Gol",
         "anio": 2017,
@@ -460,7 +460,7 @@
     },
     {
       "vehiculo": {
-        "placa": "KLM024",
+        "placa": "0246KLM",
         "marca": "Nissan",
         "modelo": "Frontier",
         "anio": 2024,
@@ -504,7 +504,7 @@
 
     {
       "vehiculo": {
-        "placa": "ABC124",
+        "placa": "1240ABC",
         "marca": "Suzuki",
         "modelo": "Grand Vitara",
         "anio": 2020,
@@ -561,7 +561,7 @@
     },
     {
       "vehiculo": {
-        "placa": "NVB512",
+        "placa": "5120NVB",
         "marca": "Kia",
         "modelo": "Sportage",
         "anio": 2023,
@@ -608,7 +608,7 @@
 
     {
       "vehiculo": {
-        "placa": "TCH845",
+        "placa": "8450TCH",
         "marca": "Honda",
         "modelo": "CB 190R",
         "anio": 2022,
@@ -652,7 +652,7 @@
     },
     {
       "vehiculo": {
-        "placa": "RSD963",
+        "placa": "9630RSD",
         "marca": "Mitsubishi",
         "modelo": "L200",
         "anio": 2021,

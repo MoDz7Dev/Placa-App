@@ -60,7 +60,7 @@ class _HomeScreenState extends State<HomeScreen> {
       xOffset: 0.0,
       yOffset: 0.0,
       type: SlideContentType.plateScan, // <--- Visor con escaneo animado
-      plate: 'ABC-124',
+      plate: '1234-ABC',
     ),
   ];
 

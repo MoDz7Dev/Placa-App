@@ -37,25 +37,15 @@ class _PlateEntryScreenState extends State<PlateEntryScreen> {
     'COPO',
   ];
 
-  /// Placas de la base de datos de prueba (aparecen como atajos).
-  static const List<String> _placasDemo = [
-    'ABC123',
-    'XYZ456',
-    'JKL789',
-    'NVB512',
-    'TCH845',
-    'RSD963',
-  ];
-
   // Función para cambiar el texto de ayuda (hint) según el criterio
   String get _hintText {
     switch (_selectedCriterio) {
       case 'PLACA PTA':
-        return 'Ej: ABC123';
+        return 'Ej: 1234ABC';
       case 'POLIZA':
         return 'Ej: POL-123456';
       case 'PLACA ANTERIOR':
-        return 'Ej: XYZ789';
+        return 'Ej: 7890XTR';
       case 'COPO':
         return 'Ej: 12345678';
       default:
@@ -71,10 +61,9 @@ class _PlateEntryScreenState extends State<PlateEntryScreen> {
     switch (_selectedCriterio) {
       case 'PLACA PTA':
       case 'PLACA ANTERIOR':
-        final ok = RegExp(
-          r'^([A-Z]{3}[0-9]{3}|[0-9]{3}[A-Z]{3}|[0-9]{4}[A-Z]{3}|[A-Z]{3}[0-9]{4})$',
-        ).hasMatch(compacto);
-        return ok ? null : 'Formato de placa inválido (ej. ABC123)';
+        // Formato boliviano: 4 números + 3 letras (ej. 1234ABC).
+        final ok = RegExp(r'^[0-9]{4}[A-Z]{3}$').hasMatch(compacto);
+        return ok ? null : 'Formato de placa inválido (ej. 1234ABC)';
       case 'POLIZA':
         final ok = RegExp(r'^[A-Z]{2,4}[\s-]?[0-9]{3,10}$').hasMatch(t);
         return ok ? null : 'Formato de póliza inválido (ej. POL-123456)';
@@ -279,42 +268,6 @@ class _PlateEntryScreenState extends State<PlateEntryScreen> {
                           ),
                         ),
                       ),
-                      // Atajos con las placas cargadas en la BD de prueba.
-                      if (_selectedCriterio == 'PLACA PTA') ...[
-                        const SizedBox(height: 22),
-                        const Text(
-                          'Placas de prueba',
-                          style:
-                              TextStyle(color: Colors.white54, fontSize: 13),
-                        ),
-                        const SizedBox(height: 10),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            for (final placa in _placasDemo)
-                              ActionChip(
-                                label: Text(placa),
-                                labelStyle: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  letterSpacing: 1,
-                                ),
-                                backgroundColor: const Color(0xFF2A2D33),
-                                side: BorderSide(
-                                  color: Colors.white.withValues(alpha: 0.18),
-                                ),
-                                onPressed: () {
-                                  setState(() {
-                                    _plateController.text = placa;
-                                    _errorTexto = null;
-                                  });
-                                },
-                              ),
-                          ],
-                        ),
-                      ],
                     ],
                   ),
                 ),

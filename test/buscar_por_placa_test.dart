@@ -30,11 +30,8 @@ void main() {
     );
     await tester.pump();
 
-    // Se muestra el atajo con placas de prueba.
-    expect(find.text('Placas de prueba'), findsOneWidget);
-
     // Se escribe la placa con guion: el repositorio debe normalizarla.
-    await tester.enterText(find.byType(TextFormField), 'ABC-123');
+    await tester.enterText(find.byType(TextFormField), '1234-ABC');
     await tester.pump();
 
     await tester.tap(find.text('Buscar'));
@@ -66,7 +63,7 @@ void main() {
     );
     await tester.pump();
 
-    await tester.enterText(find.byType(TextFormField), 'ZZZ999');
+    await tester.enterText(find.byType(TextFormField), '9999ZZZ');
     await tester.pump();
 
     await tester.tap(find.text('Buscar'));

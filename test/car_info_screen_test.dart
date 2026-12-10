@@ -5,7 +5,7 @@ import 'package:placa_app/presentation/screens/car_info_screen.dart';
 
 ConsultaVehiculo _consulta({bool conPoliza = true}) => ConsultaVehiculo(
   vehiculo: const Vehiculo(
-    placa: 'ABC123',
+    placa: '1234ABC',
     marca: 'Suzuki',
     modelo: 'Jimny 4x4',
     anio: 2019,
@@ -78,7 +78,7 @@ void main() {
     await tester.pump();
 
     // Encabezado con la placa (aparece también en la ficha del vehículo).
-    expect(find.text('ABC123'), findsWidgets);
+    expect(find.text('1234ABC'), findsWidgets);
     expect(find.text('Suzuki Jimny 4x4 · 2019'), findsOneWidget);
 
     // Datos técnicos nuevos.

@@ -21,7 +21,7 @@ class PlateScanSlide extends StatefulWidget {
     required this.title,
     required this.subtitle,
     required this.color,
-    this.plate = 'ABC-124',
+    this.plate = '1234-ABC',
   });
 
   @override
